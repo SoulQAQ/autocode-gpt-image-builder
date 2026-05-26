@@ -1,0 +1,23 @@
+app_settings:
+  language: zh-CN
+  base_url: https://hd4.auto-code.net/v1
+  api_key: ''
+  responses_model: gpt-5.5
+  image_model: gpt-image-2
+  timeout: 300
+  output_dir: ''
+generation_defaults:
+  endpoint_mode: images
+  size: 1024x1024
+  custom_width: 1024
+  custom_height: 1024
+  quality: high
+  background: auto
+  output_format: png
+  output_compression: 90
+  moderation: auto
+  n: 1
+  store: true
+  stream: true
+  tool_choice: auto
+  previous_response_id: ''

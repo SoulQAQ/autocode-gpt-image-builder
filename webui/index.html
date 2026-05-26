@@ -1,0 +1,1359 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <title>AutoCode GPT Image2</title>
+    <style>
+        :root {
+            --bg: #eef3f8;
+            --surface: #ffffff;
+            --soft: #f7f9fc;
+            --line: #d7e0ea;
+            --line-strong: #b9c8d8;
+            --text: #1e2a38;
+            --muted: #607086;
+            --faint: #94a4b8;
+            --blue: #2f7ed8;
+            --blue-dark: #1f64b1;
+            --green: #16865f;
+            --red: #c64040;
+            --shadow: 0 10px 26px rgba(24, 45, 70, 0.08);
+            --radius: 6px;
+            --font: "Segoe UI", "Microsoft YaHei UI", system-ui, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            height: 100%;
+        }
+
+        body {
+            margin: 0;
+            font-family: var(--font);
+            font-size: 13px;
+            color: var(--text);
+            background: var(--bg);
+            overflow: hidden;
+        }
+
+        button, input, textarea, select {
+            font: inherit;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        button:disabled {
+            cursor: not-allowed;
+            opacity: .55;
+        }
+
+        .app {
+            height: 100vh;
+            display: grid;
+            grid-template-rows: 44px minmax(0, 1fr) 150px;
+            grid-template-columns: 520px minmax(0, 1fr);
+        }
+
+        .topbar {
+            grid-column: 1 / -1;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 0 14px;
+            background: var(--surface);
+            border-bottom: 1px solid var(--line);
+        }
+
+        .brand {
+            font-size: 15px;
+            font-weight: 750;
+            color: #102033;
+            min-width: 210px;
+        }
+
+        .status {
+            height: 26px;
+            min-width: 118px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 10px;
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            color: var(--muted);
+            background: var(--soft);
+        }
+
+        .spacer {
+            flex: 1;
+        }
+
+        .pane {
+            min-height: 0;
+            background: var(--surface);
+            border-right: 1px solid var(--line);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .workspace {
+            min-width: 0;
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            background: var(--bg);
+        }
+
+        .panel-title {
+            height: 40px;
+            padding: 0 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--line);
+            font-weight: 700;
+            background: var(--surface);
+        }
+
+        .form {
+            min-height: 0;
+            overflow: auto;
+            padding: 12px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            align-content: start;
+            gap: 10px;
+        }
+
+        .section {
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            background: var(--surface);
+        }
+
+        .section-wide {
+            grid-column: 1 / -1;
+        }
+
+        .section-title {
+            padding: 8px 10px;
+            border-bottom: 1px solid var(--line);
+            font-weight: 700;
+            color: #293b50;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .section-body {
+            padding: 10px;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+
+        .grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+        }
+
+        .field {
+            min-width: 0;
+            margin-bottom: 8px;
+        }
+
+        .field:last-child {
+            margin-bottom: 0;
+        }
+
+        .field label {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 4px;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .input, .select, .textarea {
+            width: 100%;
+            min-width: 0;
+            border: 1px solid var(--line-strong);
+            border-radius: 4px;
+            background: #fff;
+            color: var(--text);
+            outline: none;
+            transition: border-color .18s ease, box-shadow .18s ease;
+        }
+
+        .input, .select {
+            height: 31px;
+            padding: 0 8px;
+        }
+
+        .textarea {
+            padding: 8px;
+            resize: vertical;
+            line-height: 1.5;
+            min-height: 104px;
+        }
+
+        #negativePrompt {
+            min-height: 54px;
+        }
+
+        .input:focus, .select:focus, .textarea:focus {
+            border-color: var(--blue);
+            box-shadow: 0 0 0 2px rgba(47, 126, 216, .15);
+        }
+
+        .segmented {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            border: 1px solid var(--line-strong);
+            border-radius: 4px;
+            overflow: hidden;
+            background: #fff;
+        }
+
+        .segmented button {
+            height: 31px;
+            border: none;
+            border-right: 1px solid var(--line);
+            background: transparent;
+            color: var(--muted);
+        }
+
+        .segmented button:last-child {
+            border-right: none;
+        }
+
+        .segmented button.active {
+            background: var(--blue);
+            color: #fff;
+            font-weight: 700;
+        }
+
+        .btn {
+            height: 31px;
+            border: 1px solid var(--line-strong);
+            border-radius: 4px;
+            background: #fff;
+            color: var(--text);
+            padding: 0 11px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            white-space: nowrap;
+            transition: background .18s ease, border-color .18s ease, color .18s ease;
+        }
+
+        .btn:hover:not(:disabled) {
+            background: var(--soft);
+            border-color: #9fb0c4;
+        }
+
+        .btn-primary {
+            background: var(--blue);
+            border-color: var(--blue);
+            color: #fff;
+            font-weight: 750;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: var(--blue-dark);
+            border-color: var(--blue-dark);
+        }
+
+        .btn-danger {
+            color: var(--red);
+            border-color: #e1a4a4;
+        }
+
+        .btn-small {
+            height: 28px;
+            padding: 0 9px;
+            font-size: 12px;
+        }
+
+        .check-row {
+            min-height: 31px;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            color: var(--muted);
+        }
+
+        .file-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            max-height: 105px;
+            overflow: auto;
+        }
+
+        .file-row {
+            min-width: 0;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            border: 1px solid var(--line);
+            border-radius: 4px;
+            background: var(--soft);
+            padding: 6px;
+        }
+
+        .file-row span {
+            flex: 1;
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            color: var(--muted);
+        }
+
+        .bottom-actions {
+            padding: 10px 12px;
+            border-top: 1px solid var(--line);
+            background: var(--surface);
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .bottom-actions .btn-primary {
+            height: 36px;
+        }
+
+        .progress {
+            height: 4px;
+            background: transparent;
+            overflow: hidden;
+        }
+
+        .progress.active::before {
+            content: "";
+            display: block;
+            width: 34%;
+            height: 100%;
+            background: var(--blue);
+            animation: indeterminate 1s infinite ease-in-out;
+        }
+
+        @keyframes indeterminate {
+            from {
+                transform: translateX(-100%);
+            }
+            to {
+                transform: translateX(300%);
+            }
+        }
+
+        .preview-toolbar {
+            height: 42px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 0 14px;
+            background: var(--surface);
+            border-bottom: 1px solid var(--line);
+            font-weight: 700;
+        }
+
+        .preview-toolbar .spacer {
+            flex: 1;
+        }
+
+        .preview-wrap {
+            flex: 1;
+            min-height: 0;
+            overflow: auto;
+            padding: 14px;
+        }
+
+        .preview-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(146px, 1fr));
+            gap: 10px;
+            align-content: start;
+        }
+
+        .image-card {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            min-width: 0;
+        }
+
+        .image-frame {
+            aspect-ratio: 1 / 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(45deg, #dce4ee 25%, transparent 25%),
+            linear-gradient(-45deg, #dce4ee 25%, transparent 25%),
+            linear-gradient(45deg, transparent 75%, #dce4ee 75%),
+            linear-gradient(-45deg, transparent 75%, #dce4ee 75%);
+            background-size: 16px 16px;
+            background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+            cursor: zoom-in;
+        }
+
+        .image-frame img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            background: rgba(255, 255, 255, .75);
+        }
+
+        .image-meta {
+            padding: 7px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .path-text {
+            min-width: 0;
+            flex: 1;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .empty {
+            grid-column: 1 / -1;
+            min-height: 230px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            border: 1px dashed var(--line-strong);
+            border-radius: var(--radius);
+            color: var(--muted);
+            background: rgba(255, 255, 255, .58);
+            text-align: center;
+        }
+
+        .empty strong {
+            color: var(--text);
+            font-size: 16px;
+        }
+
+        .footer {
+            grid-column: 1 / -1;
+            min-height: 0;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 360px;
+            border-top: 1px solid var(--line);
+            background: var(--surface);
+        }
+
+        .log {
+            margin: 12px;
+            overflow: auto;
+            padding: 9px;
+            border: 1px solid var(--line);
+            border-radius: 4px;
+            background: #101820;
+            color: #c9d7e6;
+            font-family: Consolas, "Courier New", monospace;
+            font-size: 12px;
+            line-height: 1.45;
+            white-space: pre-wrap;
+        }
+
+        .history {
+            border-left: 1px solid var(--line);
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        .history-head {
+            height: 34px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 10px;
+            border-bottom: 1px solid var(--line);
+            font-weight: 700;
+        }
+
+        .history-list {
+            min-height: 0;
+            overflow: auto;
+            padding: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .history-item {
+            border: 1px solid var(--line);
+            border-radius: 4px;
+            padding: 7px;
+            background: var(--soft);
+            cursor: pointer;
+        }
+
+        .history-item:hover {
+            border-color: var(--blue);
+        }
+
+        .history-time {
+            color: var(--muted);
+            font-size: 12px;
+            margin-bottom: 3px;
+        }
+
+        .history-prompt {
+            line-height: 1.35;
+            max-height: 35px;
+            overflow: hidden;
+        }
+
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(12, 25, 38, .45);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 30;
+        }
+
+        .modal-backdrop.active {
+            display: flex;
+        }
+
+        .modal {
+            width: min(620px, calc(100vw - 32px));
+            max-height: calc(100vh - 48px);
+            background: var(--surface);
+            border-radius: var(--radius);
+            box-shadow: 0 20px 60px rgba(14, 28, 42, .24);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .modal-header, .modal-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 12px 14px;
+            border-bottom: 1px solid var(--line);
+            font-weight: 750;
+        }
+
+        .modal-footer {
+            border-top: 1px solid var(--line);
+            border-bottom: none;
+            justify-content: flex-end;
+        }
+
+        .modal-body {
+            overflow: auto;
+            padding: 14px;
+        }
+
+        .lightbox {
+            position: fixed;
+            inset: 0;
+            z-index: 40;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            background: rgba(5, 12, 20, .82);
+            padding: 28px;
+        }
+
+        .lightbox.active {
+            display: flex;
+        }
+
+        .lightbox img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            background: #fff;
+            border-radius: 4px;
+        }
+
+        .toast {
+            position: fixed;
+            top: 56px;
+            right: 18px;
+            z-index: 50;
+            max-width: 420px;
+            padding: 10px 14px;
+            color: #fff;
+            background: #26364a;
+            border-radius: 4px;
+            box-shadow: var(--shadow);
+            transform: translateX(120%);
+            transition: transform .22s ease;
+        }
+
+        .toast.active {
+            transform: translateX(0);
+        }
+
+        .toast.error {
+            background: var(--red);
+        }
+
+        .toast.success {
+            background: var(--green);
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #c6d1dd;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #aab8c8;
+        }
+    </style>
+</head>
+<body>
+<div class="app">
+    <header class="topbar">
+        <div class="brand">AutoCode GPT Image2</div>
+        <div class="status" id="apiStatus">等待连接</div>
+        <div class="status" id="outputStatus">默认输出目录</div>
+        <div class="spacer"></div>
+        <button class="btn btn-small" onclick="openSettings()">设置</button>
+        <button class="btn btn-small" onclick="revealOutput()">打开输出目录</button>
+    </header>
+
+    <aside class="pane">
+        <div class="panel-title">
+            <span>绘图参数</span>
+            <button class="btn btn-small" onclick="resetForm()">重置</button>
+        </div>
+        <div class="form">
+            <div class="section section-wide">
+                <div class="section-title">提示词</div>
+                <div class="section-body">
+                    <div class="field">
+                        <label for="prompt">Prompt</label>
+                        <textarea class="textarea" id="prompt"
+                                  placeholder="描述画面、主体、风格、构图、光线、材质..."></textarea>
+                    </div>
+                    <div class="field">
+                        <label for="negativePrompt">避免内容</label>
+                        <textarea class="textarea" id="negativePrompt"
+                                  placeholder="可选，例如：低清晰度、畸形手指、文字、水印..."></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">接口与参考图</div>
+                <div class="section-body">
+                    <div class="field">
+                        <label>接口通路</label>
+                        <div class="segmented" id="modeSegments">
+                            <button class="active" data-value="images" onclick="setMode('images')">文生图</button>
+                            <button data-value="edits" onclick="setMode('edits')">图生图</button>
+                            <button data-value="responses" onclick="setMode('responses')">流式</button>
+                        </div>
+                    </div>
+                    <div class="grid-2">
+                        <button class="btn" onclick="pickReferences()">添加参考图</button>
+                        <button class="btn btn-danger" onclick="clearReferences()">清空参考图</button>
+                    </div>
+                    <div class="file-list" id="referenceList" style="margin-top:8px"></div>
+                    <div class="grid-2" style="margin-top:8px">
+                        <button class="btn" onclick="pickMask()">选择蒙版</button>
+                        <button class="btn btn-danger" onclick="clearMask()">清除蒙版</button>
+                    </div>
+                    <div class="path-text" id="maskPath" style="margin-top:6px">未选择蒙版</div>
+                </div>
+            </div>
+
+            <div class="section section-wide">
+                <div class="section-title">模型与图像</div>
+                <div class="section-body">
+                    <div class="grid-2">
+                        <div class="field">
+                            <label>图片模型</label>
+                            <input class="input" id="imageModel" value="gpt-image-2">
+                        </div>
+                        <div class="field">
+                            <label>Responses 模型</label>
+                            <input class="input" id="responsesModel" value="gpt-5.5">
+                        </div>
+                    </div>
+                    <div class="grid-2">
+                        <div class="field">
+                            <label>尺寸</label>
+                            <select class="select" id="size" onchange="onSizeChange()">
+                                <option value="auto">auto</option>
+                                <option value="1024x1024">1024x1024</option>
+                                <option value="1024x1536">1024x1536</option>
+                                <option value="1536x1024">1536x1024</option>
+                                <option value="custom">自定义</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label>张数</label>
+                            <input class="input" id="n" max="4" min="1" type="number" value="1">
+                        </div>
+                    </div>
+                    <div class="grid-2" id="customSizeRow" style="display:none">
+                        <div class="field">
+                            <label>宽度</label>
+                            <input class="input" id="customWidth" max="3840" min="16" step="16" type="number"
+                                   value="1024">
+                        </div>
+                        <div class="field">
+                            <label>高度</label>
+                            <input class="input" id="customHeight" max="3840" min="16" step="16" type="number"
+                                   value="1024">
+                        </div>
+                    </div>
+                    <div class="grid-3">
+                        <div class="field">
+                            <label>质量</label>
+                            <select class="select" id="quality">
+                                <option>auto</option>
+                                <option>low</option>
+                                <option>medium</option>
+                                <option selected>high</option>
+                                <option>standard</option>
+                                <option>hd</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label>背景</label>
+                            <select class="select" id="background">
+                                <option>auto</option>
+                                <option>opaque</option>
+                                <option>transparent</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label>格式</label>
+                            <select class="select" id="outputFormat" onchange="onFormatChange()">
+                                <option>png</option>
+                                <option>jpeg</option>
+                                <option>webp</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="grid-2">
+                        <div class="field">
+                            <label>压缩质量 <span id="compressionValue">90</span></label>
+                            <input class="input" id="outputCompression" max="100" min="0" oninput="compressionValue.textContent=this.value" type="range"
+                                   value="90">
+                        </div>
+                        <div class="field">
+                            <label>审核强度</label>
+                            <select class="select" id="moderation">
+                                <option>auto</option>
+                                <option>low</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">Responses</div>
+                <div class="section-body">
+                    <div class="grid-2">
+                        <label class="check-row"><input checked id="stream" type="checkbox"> 流式预览</label>
+                        <label class="check-row"><input checked id="store" type="checkbox"> store</label>
+                    </div>
+                    <div class="grid-2">
+                        <div class="field">
+                            <label>tool_choice</label>
+                            <select class="select" id="toolChoice">
+                                <option>auto</option>
+                                <option>required</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label>previous_response_id</label>
+                            <input class="input" id="previousResponseId" placeholder="resp_...">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="bottom-actions">
+            <button class="btn btn-primary" id="generateBtn" onclick="generateImage()">开始绘图</button>
+            <button class="btn" onclick="retryGeneration()">重试</button>
+        </div>
+    </aside>
+
+    <main class="workspace">
+        <div class="progress" id="progress"></div>
+        <div class="preview-toolbar">
+            <span>结果预览</span>
+            <span class="status" id="resultStatus">缩略图</span>
+            <div class="spacer"></div>
+            <button class="btn btn-small" onclick="copyLastPrompt()">复制提示词</button>
+            <button class="btn btn-small" onclick="clearPreview()">清空预览</button>
+        </div>
+        <div class="preview-wrap">
+            <div class="preview-grid" id="previewGrid">
+                <div class="empty">
+                    <strong>还没有图片</strong>
+                    <span>生成后的图片会以缩略图展示，点击图片可放大查看。</span>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="log" id="log"></div>
+        <div class="history">
+            <div class="history-head">
+                <span>历史记录</span>
+                <button class="btn btn-small btn-danger" onclick="clearHistory()">清空</button>
+            </div>
+            <div class="history-list" id="historyList"></div>
+        </div>
+    </footer>
+</div>
+
+<div class="modal-backdrop" id="settingsModal">
+    <div class="modal">
+        <div class="modal-header">
+            <span>设置</span>
+            <button class="btn btn-small" onclick="closeSettings()">关闭</button>
+        </div>
+        <div class="modal-body">
+            <div class="section">
+                <div class="section-title">AutoCode 接入</div>
+                <div class="section-body">
+                    <div class="field">
+                        <label>Base URL</label>
+                        <input class="input" id="baseUrl" value="https://hd4.auto-code.net/v1">
+                    </div>
+                    <div class="field">
+                        <label>API Key</label>
+                        <input class="input" id="apiKey" placeholder="sk-..." type="password">
+                    </div>
+                    <div class="field">
+                        <label>超时秒数</label>
+                        <input class="input" id="timeout" min="30" type="number" value="300">
+                    </div>
+                </div>
+            </div>
+            <div class="section">
+                <div class="section-title">自动保存</div>
+                <div class="section-body">
+                    <div class="field">
+                        <label>保存目录</label>
+                        <div class="grid-2">
+                            <input class="input" id="outputDir" placeholder="默认 data/output">
+                            <button class="btn" onclick="chooseOutputDir()">选择目录</button>
+                        </div>
+                    </div>
+                    <div class="path-text">生成成功后会自动保存最终图片。参考图会保留到你手动清空为止，方便直接重试。</div>
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn" onclick="closeSettings()">取消</button>
+            <button class="btn btn-primary" onclick="saveSettingsAndClose()">保存</button>
+        </div>
+    </div>
+</div>
+
+<div class="lightbox" id="lightbox" onclick="closeLightbox()">
+    <img alt="放大预览" id="lightboxImg">
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+    const state = {
+        config: null,
+        history: [],
+        references: [],
+        mask: '',
+        mode: 'images',
+        lastPrompt: '',
+        outputDir: '',
+        bootstrapped: false
+    };
+
+    function $(id) {
+        return document.getElementById(id);
+    }
+
+    function log(message) {
+        const time = new Date().toLocaleTimeString();
+        $('log').textContent += `[${time}] ${message}\n`;
+        $('log').scrollTop = $('log').scrollHeight;
+    }
+
+    function showToast(message, type = '') {
+        const toast = $('toast');
+        toast.textContent = message;
+        toast.className = 'toast active' + (type ? ` ${type}` : '');
+        setTimeout(() => toast.className = 'toast', 2800);
+    }
+
+    async function waitApi(timeout = 5000) {
+        const start = Date.now();
+        while (Date.now() - start < timeout) {
+            if (window.pywebview?.api) return true;
+            await new Promise(r => setTimeout(r, 80));
+        }
+        return false;
+    }
+
+    async function callApi(name, payload = {}) {
+        if (!window.pywebview?.api?.[name]) throw new Error(`API 不可用: ${name}`);
+        return await window.pywebview.api[name](payload);
+    }
+
+    function payloadFromForm() {
+        return {
+            endpoint_mode: state.mode,
+            prompt: $('prompt').value.trim(),
+            negative_prompt: $('negativePrompt').value.trim(),
+            model: $('imageModel').value.trim() || 'gpt-image-2',
+            responses_model: $('responsesModel').value.trim() || 'gpt-5.5',
+            size: $('size').value,
+            custom_width: Number($('customWidth').value || 1024),
+            custom_height: Number($('customHeight').value || 1024),
+            quality: $('quality').value,
+            background: $('background').value,
+            output_format: $('outputFormat').value,
+            output_compression: Number($('outputCompression').value || 90),
+            moderation: $('moderation').value,
+            n: Number($('n').value || 1),
+            stream: $('stream').checked,
+            store: $('store').checked,
+            previous_response_id: $('previousResponseId').value.trim(),
+            tool_choice: $('toolChoice').value,
+            reference_images: [...state.references],
+            mask_image: state.mask
+        };
+    }
+
+    function settingsFromForm() {
+        return {
+            app_settings: {
+                base_url: $('baseUrl').value.trim(),
+                api_key: $('apiKey').value.trim(),
+                responses_model: $('responsesModel').value.trim(),
+                image_model: $('imageModel').value.trim(),
+                timeout: Number($('timeout').value || 300),
+                output_dir: $('outputDir').value.trim()
+            },
+            generation_defaults: payloadFromForm()
+        };
+    }
+
+    function applyConfig(config) {
+        state.config = config;
+        const app = config.app_settings || {};
+        const gen = config.generation_defaults || {};
+        $('baseUrl').value = app.base_url || 'https://hd4.auto-code.net/v1';
+        $('apiKey').value = app.api_key || '';
+        $('responsesModel').value = app.responses_model || 'gpt-5.5';
+        $('imageModel').value = app.image_model || 'gpt-image-2';
+        $('timeout').value = app.timeout || 300;
+        $('outputDir').value = app.output_dir || '';
+        state.outputDir = app.output_dir || state.outputDir;
+        $('apiStatus').textContent = app.api_key_saved ? 'API Key 已保存' : '未配置 API Key';
+        $('outputStatus').textContent = app.output_dir ? '自定义输出目录' : '默认输出目录';
+
+        setMode(gen.endpoint_mode || 'images');
+        $('size').value = gen.size || '1024x1024';
+        $('customWidth').value = gen.custom_width || 1024;
+        $('customHeight').value = gen.custom_height || 1024;
+        $('quality').value = gen.quality || 'high';
+        $('background').value = gen.background || 'auto';
+        $('outputFormat').value = gen.output_format || 'png';
+        $('outputCompression').value = gen.output_compression ?? 90;
+        $('compressionValue').textContent = $('outputCompression').value;
+        $('moderation').value = gen.moderation || 'auto';
+        $('n').value = gen.n || 1;
+        $('stream').checked = gen.stream !== false;
+        $('store').checked = gen.store !== false;
+        $('toolChoice').value = gen.tool_choice || 'auto';
+        $('previousResponseId').value = gen.previous_response_id || '';
+        onSizeChange();
+        onFormatChange();
+    }
+
+    function setMode(mode) {
+        state.mode = mode;
+        document.querySelectorAll('#modeSegments button').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.value === mode);
+        });
+    }
+
+    function onSizeChange() {
+        $('customSizeRow').style.display = $('size').value === 'custom' ? 'grid' : 'none';
+    }
+
+    function onFormatChange() {
+        $('outputCompression').disabled = !['jpeg', 'webp'].includes($('outputFormat').value);
+    }
+
+    function renderReferences() {
+        if (!state.references.length) {
+            $('referenceList').innerHTML = '<div class="path-text">未选择参考图；选择后会保留，直到手动清空。</div>';
+            return;
+        }
+        $('referenceList').innerHTML = state.references.map((path, index) => `
+        <div class="file-row">
+          <span title="${escapeAttr(path)}">${escapeHtml(path)}</span>
+          <button class="btn btn-small btn-danger" onclick="removeReference(${index})">移除</button>
+        </div>
+      `).join('');
+    }
+
+    async function pickReferences() {
+        const result = await callApi('pick_reference_images');
+        if (result.success) {
+            state.references.push(...(result.data.files || []));
+            state.references = [...new Set(state.references)];
+            renderReferences();
+        } else {
+            showToast(result.message || '选择失败', 'error');
+        }
+    }
+
+    function removeReference(index) {
+        state.references.splice(index, 1);
+        renderReferences();
+    }
+
+    function clearReferences() {
+        state.references = [];
+        renderReferences();
+    }
+
+    async function pickMask() {
+        const result = await callApi('pick_mask_image');
+        if (result.success && result.data.file) {
+            state.mask = result.data.file;
+            $('maskPath').textContent = state.mask;
+        }
+    }
+
+    function clearMask() {
+        state.mask = '';
+        $('maskPath').textContent = '未选择蒙版';
+    }
+
+    async function chooseOutputDir() {
+        const result = await callApi('choose_output_dir');
+        if (result.success && result.data.output_dir) {
+            $('outputDir').value = result.data.output_dir;
+            state.outputDir = result.data.output_dir;
+            $('outputStatus').textContent = '自定义输出目录';
+            showToast('输出目录已更新', 'success');
+        } else if (!result.success) {
+            showToast(result.message || '选择失败', 'error');
+        }
+    }
+
+    async function saveSettings() {
+        const result = await callApi('save_settings', settingsFromForm());
+        if (result.success) {
+            applyConfig(result.data.config);
+            return true;
+        }
+        showToast(result.message || '保存失败', 'error');
+        return false;
+    }
+
+    async function saveSettingsAndClose() {
+        if (await saveSettings()) {
+            closeSettings();
+            showToast('设置已保存', 'success');
+        }
+    }
+
+    function openSettings() {
+        $('settingsModal').classList.add('active');
+    }
+
+    function closeSettings() {
+        $('settingsModal').classList.remove('active');
+    }
+
+    async function generateImage() {
+        const payload = payloadFromForm();
+        if (!payload.prompt) {
+            showToast('请输入提示词', 'error');
+            return;
+        }
+        state.lastPrompt = payload.prompt;
+        $('generateBtn').disabled = true;
+        $('progress').classList.add('active');
+        log(`开始生成: ${payload.endpoint_mode} / ${payload.model} / ${payload.size}`);
+        await saveSettings();
+        const result = await callApi('generate_image', payload);
+        $('generateBtn').disabled = false;
+        $('progress').classList.remove('active');
+        if (result.success) {
+            renderOutputs(result.outputs || []);
+            await loadHistory();
+            showToast(result.message || '生成完成', 'success');
+            log(result.message || '生成完成');
+            if (result.response_id) $('previousResponseId').value = result.response_id;
+        } else {
+            showToast(result.message || '生成失败', 'error');
+            log(`失败: ${result.message || '未知错误'}`);
+        }
+    }
+
+    function retryGeneration() {
+        generateImage();
+    }
+
+    function renderOutputs(outputs) {
+        if (!outputs.length) return;
+        $('resultStatus').textContent = `${outputs.length} 张图片`;
+        $('previewGrid').innerHTML = outputs.map((item, index) => imageCard(item, index)).join('');
+    }
+
+    function appendPreviewImage(dataUrl, label = '生成中预览') {
+        if ($('previewGrid').querySelector('.empty')) $('previewGrid').innerHTML = '';
+        const item = {data_url: dataUrl, path: label, name: label};
+        $('previewGrid').insertAdjacentHTML('afterbegin', imageCard(item, 0));
+        $('resultStatus').textContent = '流式预览';
+    }
+
+    function imageCard(item, index) {
+        return `
+        <article class="image-card">
+          <div class="image-frame" onclick="openLightbox('${escapeJs(item.data_url || '')}')">
+            <img src="${item.data_url}" alt="生成图片 ${index + 1}">
+          </div>
+          <div class="image-meta">
+            <div class="path-text" title="${escapeAttr(item.path || '')}">${escapeHtml(item.name || item.path || 'image')}</div>
+            <button class="btn btn-small" onclick="revealPath('${escapeJs(item.path || '')}')">定位</button>
+          </div>
+        </article>
+      `;
+    }
+
+    function openLightbox(src) {
+        if (!src) return;
+        $('lightboxImg').src = src;
+        $('lightbox').classList.add('active');
+    }
+
+    function closeLightbox() {
+        $('lightbox').classList.remove('active');
+        $('lightboxImg').src = '';
+    }
+
+    function clearPreview() {
+        $('resultStatus').textContent = '缩略图';
+        $('previewGrid').innerHTML = `
+        <div class="empty">
+          <strong>还没有图片</strong>
+          <span>生成后的图片会以缩略图展示，点击图片可放大查看。</span>
+        </div>
+      `;
+    }
+
+    async function revealPath(path) {
+        const result = await callApi('reveal_path', {path});
+        if (!result.success) showToast(result.message || '打开失败', 'error');
+    }
+
+    async function revealOutput() {
+        await revealPath(state.outputDir || '');
+    }
+
+    async function loadHistory() {
+        const result = await callApi('get_history');
+        if (result.success) {
+            state.history = result.data.history || [];
+            renderHistory();
+        }
+    }
+
+    function renderHistory() {
+        if (!state.history.length) {
+            $('historyList').innerHTML = '<div class="path-text">暂无历史记录</div>';
+            return;
+        }
+        $('historyList').innerHTML = state.history.slice(0, 30).map((item, index) => `
+        <div class="history-item" onclick="loadHistoryItem(${index})">
+          <div class="history-time">${escapeHtml(item.created_at || '')} · ${escapeHtml(item.params?.size || '')}</div>
+          <div class="history-prompt">${escapeHtml(item.prompt || '')}</div>
+        </div>
+      `).join('');
+    }
+
+    function loadHistoryItem(index) {
+        const item = state.history[index];
+        if (!item) return;
+        $('prompt').value = item.prompt || '';
+        if (item.params) {
+            const p = item.params;
+            setMode(p.endpoint_mode || 'images');
+            $('size').value = ['auto', '1024x1024', '1024x1536', '1536x1024'].includes(p.size) ? p.size : 'custom';
+            if ($('size').value === 'custom' && p.size?.includes('x')) {
+                const [w, h] = p.size.split('x');
+                $('customWidth').value = w;
+                $('customHeight').value = h;
+            }
+            $('quality').value = p.quality || 'high';
+            $('background').value = p.background || 'auto';
+            $('outputFormat').value = p.output_format || 'png';
+            $('n').value = p.n || 1;
+            onSizeChange();
+            onFormatChange();
+        }
+        if (item.reference_images?.length) {
+            state.references = [...new Set(item.reference_images)];
+            renderReferences();
+        }
+        if (item.outputs?.length) renderOutputs(item.outputs);
+    }
+
+    async function clearHistory() {
+        const result = await callApi('clear_history');
+        if (result.success) {
+            state.history = [];
+            renderHistory();
+            showToast('历史已清空', 'success');
+        }
+    }
+
+    function resetForm() {
+        $('prompt').value = '';
+        $('negativePrompt').value = '';
+        state.references = [];
+        clearMask();
+        renderReferences();
+        setMode('images');
+        $('size').value = '1024x1024';
+        $('quality').value = 'high';
+        $('background').value = 'auto';
+        $('outputFormat').value = 'png';
+        $('n').value = 1;
+        onSizeChange();
+        onFormatChange();
+    }
+
+    async function copyLastPrompt() {
+        const text = $('prompt').value || state.lastPrompt;
+        if (!text) return;
+        await navigator.clipboard.writeText(text);
+        showToast('提示词已复制', 'success');
+    }
+
+    function escapeHtml(str) {
+        return String(str || '').replace(/[&<>"']/g, s => ({
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            '"': '&quot;',
+            "'": '&#039;'
+        }[s]));
+    }
+
+    function escapeAttr(str) {
+        return escapeHtml(str);
+    }
+
+    function escapeJs(str) {
+        return String(str || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\n/g, '\\n');
+    }
+
+    window.__image2FromPython = function (event) {
+        if (!event) return;
+        if (event.type === 'status') log(event.message || '');
+        if (event.type === 'partial_image') {
+            appendPreviewImage(event.image, '生成中预览');
+            log('收到流式预览图');
+        }
+        if (event.type === 'final_image') log(`图片已保存: ${event.path}`);
+        if (event.type === 'job_started') {
+            $('progress').classList.add('active');
+            $('generateBtn').disabled = true;
+        }
+        if (event.type === 'job_done' || event.type === 'job_failed') {
+            $('progress').classList.remove('active');
+            $('generateBtn').disabled = false;
+        }
+        if (event.type === 'job_failed') log(`失败: ${event.message}`);
+    };
+
+    async function bootstrap() {
+        if (state.bootstrapped) return;
+        state.bootstrapped = true;
+        const ready = await waitApi();
+        if (!ready) {
+            state.bootstrapped = false;
+            $('apiStatus').textContent = 'API 未就绪';
+            showToast('pywebview API 未就绪', 'error');
+            return;
+        }
+        const result = await callApi('get_initial_state');
+        if (!result.success) {
+            state.bootstrapped = false;
+            showToast(result.message || '初始化失败', 'error');
+            return;
+        }
+        state.outputDir = result.data.paths.output_dir;
+        applyConfig(result.data.config);
+        state.history = result.data.history || [];
+        renderReferences();
+        renderHistory();
+        log('应用已就绪');
+    }
+
+    window.addEventListener('pywebviewready', bootstrap);
+    setTimeout(() => {
+        if (window.pywebview?.api) bootstrap();
+    }, 120);
+</script>
+</body>
+</html>
